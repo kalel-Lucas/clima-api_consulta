@@ -1,4 +1,4 @@
-import sys 
+import argparse
 import requests 
 
 def consulta_api(lat,lon): 
@@ -15,8 +15,13 @@ def imprime_resultado(texto):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Recebe suas coordenadas geográficas e retorna a temperatura local")
+    parser.add_argument("--lat", help="Argumento referente á latitude geográfica", type=float, required=True)
+    parser.add_argument("--lon", help="Argumento referente á longitude geográfica", type=float, required=True)
+    lat_var = parser.parse_args().lat
+    lon_var = parser.parse_args().lon
     try: 
-        dados_dict = consulta_api(sys.argv[1],sys.argv[2])
+        dados_dict = consulta_api(lat_var,lon_var)
         texto_dict = formata_temperatura(dados_dict)
         impressao = imprime_resultado(texto_dict)
     except requests.exceptions.RequestException as e: 
