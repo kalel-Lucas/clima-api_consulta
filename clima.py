@@ -1,3 +1,4 @@
+import sys 
 import requests 
 
 def consulta_api(lat,lon): 
@@ -15,7 +16,7 @@ def imprime_resultado(texto):
 
 if __name__ == "__main__":
     try: 
-        dados_dict = consulta_api(-15.78,-47.93)
+        dados_dict = consulta_api(sys.argv[1],sys.argv[2])
         texto_dict = formata_temperatura(dados_dict)
         impressao = imprime_resultado(texto_dict)
     except requests.exceptions.RequestException as e: 
