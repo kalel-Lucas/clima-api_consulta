@@ -1,10 +1,21 @@
 import argparse
 import requests 
+from excecoes import CidadeNaoEncontrada
+
+def extrai_coordenadas(cidade):
+    coords = []
+    dados_cidade = requests.get("https://geocoding-api.open-meteo.com/v1/search", timeout=10, params={"name": cidade, "count": 1, "language": "pt"})
+    dicionario_cidade = dados_cidade.json()
+    if dicionario_cidade.get("name") == None: 
+        raise CidadeNaoEncontrada("Cidade não encontrada ou inexistente!")
+    coords.append(dicionario_cidade["results"][0]["latitude"])
+    coords.append(dicionario_cidade["results"][0]["longitude"])
+    return coords 
+
 
 def cria_parser(): 
-    parser = argparse.ArgumentParser(description="Insira as coordenadas geográficas para uma API de clima que retorna a temperatura atual")
-    parser.add_argument("--lat", help="Referente à latitude geográfica de uma entrada de texto", required=True, type=float)
-    parser.add_argument("--lon", help="Referente à longitude geográfica de uma entrada de texto", required=True, type=float)
+    parser = argparse.ArgumentParser(description="Insere a cidade buscada dentro do espaço de texto para o retorno da temperatura")
+    parser.add_argument("--cidade", help="Argumento para preencher o nome da cidade requerida pelo usuário",required=True)
     return parser.parse_args()
 
 def consulta_api(lat,lon): 
@@ -21,12 +32,15 @@ def imprime_resultado(texto):
 
 if __name__ == "__main__":
     try: 
-        dados_usuario = cria_parser()
+        entrada_dados = cria_parser()
+        coordenadas_cidade = localiza_coordenadas(entrada_dados.cidade)
         dados_dict = consulta_api(dados_usuario.lat,dados_usuario.lon)
         texto_dict = formata_temperatura(dados_dict)
         imprime_resultado(texto_dict)
-    except requests.exceptions.RequestException as e: 
-        print(f"Ocorreu um erro de requisição da API: {e}\n")
+    except CidadeNaoEncontrada as erro_cidade:
+        print(f"Ocorreu algo inesperado: {erro_cidade}")
+    except requests.exceptions.RequestException as erro_requests: 
+        print(f"Ocorreu um erro de requisição da API: {erro_requests}\n")
         
         
 
