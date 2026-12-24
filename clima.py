@@ -6,7 +6,7 @@ def extrai_coordenadas(cidade):
     coords = []
     dados_cidade = requests.get("https://geocoding-api.open-meteo.com/v1/search", timeout=10, params={"name": cidade, "count": 1, "language": "pt"})
     dicionario_cidade = dados_cidade.json()
-    if dicionario_cidade.get("name") == None: 
+    if dicionario_cidade.get("results") == None: 
         raise CidadeNaoEncontrada("Cidade não encontrada ou inexistente!")
     coords.append(dicionario_cidade["results"][0]["latitude"])
     coords.append(dicionario_cidade["results"][0]["longitude"])
@@ -33,8 +33,8 @@ def imprime_resultado(texto):
 if __name__ == "__main__":
     try: 
         entrada_dados = cria_parser()
-        coordenadas_cidade = localiza_coordenadas(entrada_dados.cidade)
-        dados_dict = consulta_api(dados_usuario.lat,dados_usuario.lon)
+        coordenadas_cidade = extrai_coordenadas(entrada_dados.cidade)
+        dados_dict = consulta_api(coordenadas_cidade[0],coordenadas_cidade[1])
         texto_dict = formata_temperatura(dados_dict)
         imprime_resultado(texto_dict)
     except CidadeNaoEncontrada as erro_cidade:
